@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <title>Gaviões Carapicuíba • Treino ACSM 2026</title>
+  <style>
+    :root {
+      --bg: #0B0B0D;
+      --card: #151519;
+      --card2: #1E1E24;
+      --gold: #F5B800;
+      --gold-dark: #C99300;
+      --text: #F4F4F6;
+      --muted: #9CA3AF;
+      --green: #22C55E;
+      --red: #EF4444;
+      --border: #2A2A32;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 84px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(11,11,13,0.95);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 16px;
+    }
+    .brand { display: flex; justify-content: space-between; align-items: center; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: var(--gold); }
+    .brand span { font-size: 11px; color: var(--muted); display: block; }
+    .session-box {
+      margin-top: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .session-time { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; }
+    .session-limit { font-size: 11px; color: var(--muted); }
+    .progress-wrap { width: 100%; height: 5px; background: #26262E; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-bar { height: 100%; width: 0%; background: var(--gold); transition: width 0.3s; }
+    .btn {
+      background: var(--gold); color: #0B0B0D; border: none; border-radius: 8px;
+      padding: 7px 11px; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 12px 16px 4px;
+    }
+    .tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer; font-size: 12px;
+    }
+    .tab strong { display: block; font-size: 13px; color: var(--text); }
+    .tab.active { border-color: var(--gold); background: rgba(245,184,0,0.12); color: var(--gold); }
+    .tab.active strong { color: var(--gold); }
+    .container { padding: 10px 16px; }
+    .day-banner {
+      background: linear-gradient(135deg, #1A1A20, #121216); border: 1px solid var(--border);
+      border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    .day-banner h2 { margin: 0 0 4px; font-size: 15px; }
+    .day-banner p { margin: 0; font-size: 12px; color: var(--muted); }
+    .ex-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .ex-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 7px;
+      border-radius: 6px; margin-bottom: 5px; text-transform: uppercase;
+    }
+    .badge-force { background: rgba(245,184,0,0.18); color: var(--gold); border: 1px solid rgba(245,184,0,0.4); }
+    .badge-hyper { background: rgba(34,197,94,0.14); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
+    .ex-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .ex-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .sets-grid { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .set-row {
+      display: grid; grid-template-columns: 38px 1fr 1fr 42px; gap: 6px; align-items: center;
+      background: var(--card2); padding: 6px 8px; border-radius: 8px;
+    }
+    .set-row span { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .set-row input {
+      width: 100%; background: #101014; border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 6px; font-size: 13px; text-align: center;
+    }
+    .check-btn {
+      width: 34px; height: 32px; border-radius: 7px; border: 1px solid var(--border);
+      background: #101014; color: var(--muted); font-weight: 800; cursor: pointer;
+    }
+    .check-btn.done { background: var(--green); border-color: var(--green); color: #06210F; }
+    .rest-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #141418;
+      border-top: 1px solid var(--gold); padding: 10px 16px; display: flex;
+      justify-content: space-between; align-items: center; z-index: 30;
+    }
+    .rest-time { font-size: 18px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 520px; background: var(--card); border-top: 2px solid var(--gold);
+      border-radius: 18px 18px 0 0; padding: 16px; max-height: 88vh; overflow-y: auto;
+    }
+    .anim-stage {
+      background: #0D0D11; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; text-align: center; margin: 10px 0;
+    }
+    .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .phase-card {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px; text-align: center; font-size: 11px;
+    }
+    .phase-card strong { display: block; color: var(--gold); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div>
+        <h1>GAVIÕES CARAPICUÍBA</h1>
+        <span>Protocolo ABAB • ACSM 2026 (Máx. 1h30)</span>
+      </div>
+      <button class="btn-outline" onclick="resetAll()">Zerar</button>
+    </div>
+    <div class="session-box">
+      <div>
+        <div class="session-time" id="sessionClock">00:00 / 90:00</div>
+        <div class="session-limit">Tempo da sessão na academia</div>
+      </div>
+      <button class="btn" id="sessionBtn" onclick="toggleSession()">Iniciar Treino</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="sessionBar"></div></div>
+  </header>
+
+  <div class="tabs" id="dayTabs"></div>
+  <div class="container" id="workoutContainer"></div>
+
+  <div class="rest-bar">
+    <div>
+      <div style="font-size:11px;color:var(--muted)">DESCANSO ENTRE SÉRIES</div>
+      <div class="rest-time" id="restClock">00:00</div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-outline" onclick="startRest(60)">60s</button>
+      <button class="btn-outline" onclick="startRest(90)">90s</button>
+      <button class="btn-outline" onclick="startRest(150)">2m30</button>
+      <button class="btn" onclick="stopRest()">Parar</button>
+    </div>
+  </div>
+
+  <div class="modal" id="mediaModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="modalTitle" style="font-size:16px;color:var(--gold)">Exercício</strong>
+        <button class="btn-outline" onclick="closeModal()">Fechar</button>
+      </div>
+      <div class="anim-stage">
+        <svg id="biomechSvg" width="240" height="150" viewBox="0 0 240 150"></svg>
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:8px;">
+          <button class="btn" onclick="togglePlay()">Play / Pausar</button>
+          <button class="btn-outline" id="speedBtn" onclick="toggleSpeed()">Velocidade: 1.0x</button>
+        </div>
+      </div>
+      <div id="modalCue" style="font-size:13px;color:var(--text);line-height:1.45;"></div>
+      <div class="phases" id="modalPhases"></div>
+    </div>
+  </div>
+
+  <script>
+    const PLAN = [
+      {
+        id: "seg", day: "SEG", title: "Treino A1 • Superiores (Força + Empurrar)",
+        desc: "Duração alvo: 65–75 min • Força inicial (≥80% 1RM) + 1–3 reps na reserva",
+        exercises: [
+          { name: "Supino Reto (Barra ou Máquina)", type: "Força Inicial", sets: 3, reps: "5–8", rest: 150, cue: "Escápulas retraídas, desça a barra até o peito em amplitude completa e empurre com explosão controlada.", phases: ["1. Pegada firme e escápulas travadas", "2. Descida controlada até o tórax", "3. Extensão completa sem perder postura"] },
+          { name: "Puxada Alta (Frente / Triângulo)", type: "Hipertrofia", sets: 3, reps: "8–12", rest: 90, cue: "Inicie deprimindo os ombros e traga a barra até a parte superior do peito, controlando a subida.", phases: ["1. Braços estendidos acima da cabeça", "2. Cotovelos puxando para baixo", "3. Retorno excêntrico em 2–3s"] },
+          { name: "Desenvolvimento (Máquina ou Halteres)", type: "Hipertrofia", sets: 3, reps: "8–12", rest: 90, cue: "Mantenha o tronco estável e empurre acima da cabeça sem hiperextensão lombar.", phases: ["1. Halteres na linha das orelhas", "2. Empurrada vertical alinhada", "3. Descida controlada até 90°"] },
+          { name: "Remada Baixa ou Remada Máquina", type: "Hipertrofia", sets: 3, reps: "8–12", rest: 90, cue: "Puxe em direção ao umbigo fechando as escápulas sem balançar o tronco.", phases: ["1. Alongamento dorsal à frente", "2. Tração com cotovelos próximos", "3. Pausa breve na contração"] },
+          { name: "Elevação Lateral", type: "Hipertrofia", sets: 3, reps: "12–15", rest: 60, cue: "Eleve os halteres até a linha dos ombros com leve flexão dos cotovelos.", phases: ["1. Halteres ao lado do corpo", "2. Elevação até 90° sem encolher trapézio", "3. Descida lenta e contínua"] },
+          { name: "Tríceps na Polia (Corda ou Barra)", type: "Hipertrofia", sets: 3, reps: "10–12", rest: 60, cue: "Cotovelos fixos ao lado do tronco; estenda totalmente o antebraço.", phases: ["1. Antebraço a 90° na polia alta", "2. Extensão total do cotovelo", "3. Retorno controlado sem mover ombros"] },
+          { name: "Rosca Direta (Barra ou Halteres)", type: "Hipertrofia", sets: 3, reps: "10–12", rest: 60, cue: "Flexione os cotovelos mantendo os punhos neutros e sem impulso de quadril.", phases: ["1. Braços estendidos ao lado do corpo", "2. Flexão completa do bíceps", "3. Descida excêntrica controlada"] }
+        ]
+      },
+      {
+        id: "qua", day: "QUA", title: "Treino B1 • Inferiores (Força + Quadríceps)",
+        desc: "Duração alvo: 65–75 min • Agachamento/Leg pesado no início + amplitude completa",
+        exercises: [
+          { name: "Agachamento Livre, Hack ou Leg Press 45°", type: "Força Inicial", sets: 3, reps: "5–8", rest: 150, cue: "Pés firmes na plataforma/chão, desça em amplitude profunda mantendo joelhos alinhados.", phases: ["1. Base estável e core ativado", "2. Flexão profunda de quadril e joelhos", "3. Subida potente mantendo calcanhares"] },
+          { name: "Mesa Flexora ou Cadeira Flexora", type: "Hipertrofia", sets: 3, reps: "10–12", rest: 90, cue: "Quadril apoiado no banco; flexione os joelhos e segure a volta por 2 segundos.", phases: ["1. Pernas estendidas sem travar joelho", "2. Flexão máxima dos posteriores", "3. Retorno excêntrico lento"] },
+          { name: "Cadeira Extensora", type: "Hipertrofia", sets: 3, reps: "10–15", rest: 75, cue: "Estenda os joelhos até o topo com contração de 1s do quadríceps.", phases: ["1. Apoio ajustado acima do tornozelo", "2. Extensão completa no topo", "3. Descida controlada sem bater pesos"] },
+          { name: "Elevação Pélvica ou Passada", type: "Hipertrofia", sets: 3, reps: "8–12", rest: 90, cue: "Foque na extensão completa do quadril com ativação de glúteos.", phases: ["1. Tronco alinhado e pés firmes", "2. Extensão máxima do quadril", "3. Descida controlada"] },
+          { name: "Panturrilha em Pé ou Sentado", type: "Hipertrofia", sets: 4, reps: "10–15", rest: 60, cue: "Faça pausa de 1 segundo no ponto mais baixo para aproveitar o alongamento total.", phases: ["1. Alongamento máximo no degrau", "2. Subida na ponta dos pés", "3. Pausa no topo e descida lenta"] },
+          { name: "Abdominal na Máquina ou Infra", type: "Core", sets: 3, reps: "12–15", rest: 60, cue: "Flexione a coluna expirando na contração.", phases: ["1. Posição inicial alongada", "2. Contração abdominal completa", "3. Retorno lento"] }
+        ]
+      },
+      {
+        id: "sex", day: "SEX", title: "Treino A2 • Superiores (Puxar + Volume)",
+        desc: "Duração alvo: 65–75 min • Completando ~10–12 séries semanais por grupo",
+        exercises: [
+          { name: "Barra Fixa Assistida ou Puxada Aberta", type: "Força Inicial", sets: 3, reps: "6–10", rest: 150, cue: "Puxe o peito em direção à barra com amplitude total.", phases: ["1. Suspensão ativa com ombros encaixados", "2. Tração até o queixo/peito", "3. Descida controlada"] },
+          { name: "Supino Inclinado (Halteres ou Máquina)", type: "Hipertrofia", sets: 3, reps: "8–12", rest: 90, cue: "Banco a 30–45°, desça os halteres até alongar o peitoral superior.", phases: ["1. Halteres alinhados acima do peito", "2. Descida profunda com cotovelos a 45°", "3. Empurrada convergente"] },
+          { name: "Remada Curvada ou Cavalinho", type: "Hipertrofia", sets: 3, reps: "8–12", rest: 90, cue: "Coluna neutra, puxe a carga em direção ao abdômen.", phases: ["1. Tronco inclinado e coluna reta", "2. Retração escapular na puxada", "3. Extensão completa dos braços"] },
+          { name: "Crucifixo Máquina (Peck Deck)", type: "Hipertrofia", sets: 3, reps: "12–15", rest: 75, cue: "Feche os braços mantendo leve flexão nos cotovelos.", phases: ["1. Abertura até alongar peitoral", "2. Fechamento no centro", "3. Retorno controlado"] },
+          { name: "Elevação Lateral na Polia ou Halteres", type: "Hipertrofia", sets: 4, reps: "12–15", rest: 60, cue: "Tensão constante no deltoide lateral.", phases: ["1. Início à frente do quadril", "2. Elevação até altura do ombro", "3. Controle na descida"] },
+          { name: "Rosca Martelo ou Rosca Scott", type: "Hipertrofia", sets: 3, reps: "10–12", rest: 60, cue: "Amplitude completa sem balançar os ombros.", phases: ["1. Braços estendidos", "2. Flexão firme", "3. Descida em 2s"] },
+          { name: "Tríceps Francês ou Testa", type: "Hipertrofia", sets: 3, reps: "10–12", rest: 60, cue: "Alongue bem a cabeça longa do tríceps atrás da cabeça.", phases: ["1. Flexão profunda atrás da cabeça", "2. Extensão completa para o alto", "3. Controle excêntrico"] }
+        ]
+      },
+      {
+        id: "sab", day: "SÁB", title: "Treino B2 • Inferiores (Posterior + Força)",
+        desc: "Duração alvo: 65–75 min • Ênfase em cadeia posterior e estabilidade",
+        exercises: [
+          { name: "Levantamento Terra Romeno (Stiff / RDL)", type: "Força Inicial", sets: 3, reps: "6–8", rest: 150, cue: "Empurre o quadril para trás mantendo a barra rente às pernas e coluna neutra.", phases: ["1. Quadril encaixado e joelhos semiflexionados", "2. Flexão de quadril até alongar posteriores", "3. Extensão potente do quadril"] },
+          { name: "Leg Press 45° ou Hack Machine", type: "Hipertrofia", sets: 3, reps: "10–12", rest: 90, cue: "Amplitude completa sem tirar a lombar do encosto.", phases: ["1. Joelhos estendidos sem travar", "2. Descida profunda controlada", "3. Empurrada contínua"] },
+          { name: "Cadeira Flexora ou Mesa Flexora", type: "Hipertrofia", sets: 3, reps: "10–15", rest: 75, cue: "Controle máximo na fase excêntrica.", phases: ["1. Extensão inicial", "2. Flexão máxima", "3. Retorno lento"] },
+          { name: "Cadeira Abdutora ou Glúteo Polia", type: "Hipertrofia", sets: 3, reps: "12–15", rest: 60, cue: "Abra as pernas com pausa de 1s na contração lateral.", phases: ["1. Joelhos fechados no apoio", "2. Abertura completa", "3. Volta controlada"] },
+          { name: "Panturrilha no Leg Press ou Sentado", type: "Hipertrofia", sets: 4, reps: "10–15", rest: 60, cue: "Amplitude total com pausa na base.", phases: ["1. Dorsiflexão máxima", "2. Flexão plantar no topo", "3. Descida controlada"] },
+          { name: "Prancha Isométrica + Oblíquos", type: "Core", sets: 3, reps: "45s", rest: 60, cue: "Glúteos e abdômen contraídos mantendo linha reta.", phases: ["1. Cotovelos abaixo dos ombros", "2. Alinhamento neutro da pelve", "3. Respiração constante"] }
+        ]
+      }
+    ];
+
+    let activeDay = "seg";
+    let state = JSON.parse(localStorage.getItem("gavioes_acsm_2026") || "{}");
+    let sessionSec = 0, sessionRunning = false, sessionTimer = null;
+    let restSec = 0, restTimer = null;
+    let animFrame = null, animT = 0, animPlaying = true, animSpeed = 1;
+
+    function saveState() { localStorage.setItem("gavioes_acsm_2026", JSON.stringify(state)); }
+    function resetAll() { if(confirm("Zerar cargas e séries marcadas?")) { state = {}; saveState(); renderWorkout(); } }
+
+    function toggleSession() {
+      sessionRunning = !sessionRunning;
+      document.getElementById("sessionBtn").textContent = sessionRunning ? "Pausar" : "Continuar";
+      if (sessionRunning) {
+        sessionTimer = setInterval(() => {
+          sessionSec++;
+          const m = String(Math.floor(sessionSec / 60)).padStart(2, "0");
+          const s = String(sessionSec % 60).padStart(2, "0");
+          document.getElementById("sessionClock").textContent = `${m}:${s} / 90:00`;
+          const pct = Math.min(100, (sessionSec / 5400) * 100);
+          const bar = document.getElementById("sessionBar");
+          bar.style.width = pct + "%";
+          bar.style.background = sessionSec > 5400 ? "var(--red)" : "var(--gold)";
+        }, 1000);
+      } else clearInterval(sessionTimer);
+    }
+
+    function startRest(sec) {
+      clearInterval(restTimer);
+      restSec = sec;
+      updateRestUI();
+      restTimer = setInterval(() => {
+        restSec--;
+        updateRestUI();
+        if (restSec <= 0) { clearInterval(restTimer); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+      }, 1000);
+    }
+    function stopRest() { clearInterval(restTimer); restSec = 0; updateRestUI(); }
+    function updateRestUI() {
+      const m = String(Math.floor(restSec / 60)).padStart(2, "0");
+      const s = String(restSec % 60).padStart(2, "0");
+      document.getElementById("restClock").textContent = `${m}:${s}`;
+    }
+
+    function renderTabs() {
+      const el = document.getElementById("dayTabs");
+      el.innerHTML = PLAN.map(d => `
+        <div class="tab ${d.id === activeDay ? 'active' : ''}" onclick="activeDay='${d.id}';renderTabs();renderWorkout()">
+          <strong>${d.day}</strong>${d.id === 'seg' ? 'A1 Sup' : d.id === 'qua' ? 'B1 Inf' : d.id === 'sex' ? 'A2 Sup' : 'B2 Inf'}
+        </div>`).join("");
+    }
+
+    function renderWorkout() {
+      const plan = PLAN.find(p => p.id === activeDay);
+      const container = document.getElementById("workoutContainer");
+      let html = `<div class="day-banner"><h2>${plan.title}</h2><p>${plan.desc}</p></div>`;
+      plan.exercises.forEach((ex, idx) => {
+        const isForce = ex.type === "Força Inicial";
+        let setsHtml = "";
+        for (let s = 1; s <= ex.sets; s++) {
+          const key = `${plan.id}_${idx}_${s}`;
+          const saved = state[key] || { kg: "", reps: "", done: false };
+          setsHtml += `
+            <div class="set-row">
+              <span>S${s}</span>
+              <input type="number" inputmode="decimal" placeholder="kg" value="${saved.kg}" onchange="updateSet('${key}','kg',this.value)" />
+              <input type="text" placeholder="${ex.reps}" value="${saved.reps}" onchange="updateSet('${key}','reps',this.value)" />
+              <button class="check-btn ${saved.done ? 'done' : ''}" onclick="toggleSet('${key}', ${ex.rest})">✓</button>
+            </div>`;
+        }
+        html += `
+          <div class="ex-card">
+            <div class="ex-head">
+              <div>
+                <span class="badge ${isForce ? 'badge-force' : 'badge-hyper'}">${ex.type}</span>
+                <h3 class="ex-title">${idx + 1}. ${ex.name}</h3>
+                <div class="ex-meta">${ex.sets} séries × ${ex.reps} reps • Descanso ${ex.rest}s</div>
+              </div>
+              <button class="btn-outline" onclick="openMedia('${plan.id}', ${idx})">Vídeo / Fotos</button>
+            </div>
+            <div class="sets-grid">${setsHtml}</div>
+          </div>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function updateSet(key, field, val) {
+      state[key] = state[key] || { kg: "", reps: "", done: false };
+      state[key][field] = val;
+      saveState();
+    }
+
+    function toggleSet(key, rest) {
+      state[key] = state[key] || { kg: "", reps: "", done: false };
+      state[key].done = !state[key].done;
+      saveState();
+      renderWorkout();
+      if (state[key].done) startRest(rest);
+    }
+
+    function openMedia(dayId, idx) {
+      const ex = PLAN.find(p => p.id === dayId).exercises[idx];
+      document.getElementById("modalTitle").textContent = ex.name;
+      document.getElementById("modalCue").textContent = ex.cue;
+      document.getElementById("modalPhases").innerHTML = ex.phases.map(p => `<div class="phase-card"><strong>Fase</strong>${p}</div>`).join("");
+      document.getElementById("mediaModal").classList.add("open");
+      animPlaying = true;
+      runBiomech(idx % 3);
+    }
+    function closeModal() { document.getElementById("mediaModal").classList.remove("open"); cancelAnimationFrame(animFrame); }
+    function togglePlay() { animPlaying = !animPlaying; }
+    function toggleSpeed() {
+      animSpeed = animSpeed === 1 ? 0.5 : 1;
+      document.getElementById("speedBtn").textContent = `Velocidade: ${animSpeed.toFixed(1)}x`;
+    }
+
+    function runBiomech(mode) {
+      cancelAnimationFrame(animFrame);
+      const svg = document.getElementById("biomechSvg");
+      function step() {
+        if (animPlaying) animT += 0.04 * animSpeed;
+        const wave = (Math.sin(animT) + 1) / 2; // 0..1
+        const yOffset = wave * 34;
+        const phaseLabel = Math.cos(animT) > 0 ? "FASE EXCÊNTRICA (CONTROLE)" : "FASE CONCÊNTRICA (FORÇA)";
+        svg.innerHTML = `
+          <rect x="20" y="128" width="200" height="4" rx="2" fill="#2A2A32"/>
+          <circle cx="120" cy="${44 + yOffset}" r="11" fill="#F5B800"/>
+          <line x1="120" y1="${55 + yOffset}" x2="120" y2="${92 + yOffset*0.5}" stroke="#F4F4F6" stroke-width="5" stroke-linecap="round"/>
+          <line x1="120" y1="${64 + yOffset}" x2="88" y2="${42 + yOffset*0.3}" stroke="#F4F4F6" stroke-width="4" stroke-linecap="round"/>
+          <line x1="120" y1="${64 + yOffset}" x2="152" y2="${42 + yOffset*0.3}" stroke="#F4F4F6" stroke-width="4" stroke-linecap="round"/>
+          <line x1="72" y1="${38 + yOffset*0.3}" x2="168" y2="${38 + yOffset*0.3}" stroke="#F5B800" stroke-width="5" stroke-linecap="round"/>
+          <line x1="120" y1="${92 + yOffset*0.5}" x2="100" y2="126" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
+          <line x1="120" y1="${92 + yOffset*0.5}" x2="140" y2="126" stroke="#9CA3AF" stroke-width="5" stroke-linecap="round"/>
+          <text x="120" y="16" fill="#F5B800" font-size="10" font-weight="700" text-anchor="middle">${phaseLabel}</text>
+        `;
+        animFrame = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    renderTabs();
+    renderWorkout();
+  </script>
+</body>
+</html>
